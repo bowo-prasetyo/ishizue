@@ -1,7 +1,9 @@
 <script setup>
 import { RouterLink } from 'vue-router'
 import { useI18n } from '../i18n/index.js'
-const { t } = useI18n()
+import { siblingUrl } from '../services/siblings.js'
+const { t, locale } = useI18n()
+const SIBLINGS = ['engawa', 'tsugite']
 </script>
 
 <template>
@@ -22,9 +24,16 @@ const { t } = useI18n()
       </ul>
     </section>
 
-    <section aria-labelledby="neighbors-title">
-      <h2 id="neighbors-title">{{ t('about.neighborsTitle') }}</h2>
-      <p>{{ t('about.neighbors') }}</p>
+    <section aria-labelledby="siblings-title">
+      <h2 id="siblings-title">{{ t('about.siblingsTitle') }}</h2>
+      <p>{{ t('about.siblingsIntro') }}</p>
+      <ul class="siblings">
+        <li v-for="app in SIBLINGS" :key="app">
+          <a :href="siblingUrl(app, locale)">{{ t(`about.siblings.${app}.name`) }}</a>
+          <span>{{ t(`about.siblings.${app}.text`) }}</span>
+        </li>
+      </ul>
+      <p class="muted small">{{ t('about.neighbors') }}</p>
     </section>
 
     <section aria-labelledby="inspiration-title">
@@ -38,3 +47,9 @@ const { t } = useI18n()
     </section>
   </div>
 </template>
+
+<style scoped>
+.siblings { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+.siblings a { display: inline-flex; align-items: center; min-height: var(--touch); font-family: var(--font-serif); font-weight: 600; }
+.siblings span { display: block; }
+</style>

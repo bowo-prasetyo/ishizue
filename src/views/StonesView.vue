@@ -23,6 +23,7 @@ import {
   tsugiteFileName,
 } from '../services/exporter.js'
 import { clearAllIshizueData } from '../services/clear.js'
+import { siblingUrl } from '../services/siblings.js'
 
 const { t, locale } = useI18n()
 const stones = shallowRef([])
@@ -226,7 +227,10 @@ async function clearAll() {
           {{ t('stones.tsugiteExport', { n: chosenStones.length }) }}
         </button>
       </div>
-      <p class="muted small">{{ t('stones.tsugiteHow') }}</p>
+      <p class="muted small">
+        {{ t('stones.tsugiteHow') }}
+        <a :href="siblingUrl('tsugite', locale)">{{ t('stones.tsugiteOpen') }}</a>
+      </p>
     </section>
 
     <section aria-labelledby="clear-title">
