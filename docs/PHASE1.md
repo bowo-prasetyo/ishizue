@@ -78,7 +78,7 @@ Everything in DESIGN.md §2.2 holds. One refinement: **"Clear all Ishizue data" 
 ## 6. Look
 
 * Palette and type are shared with Engawa and Tsugite. Ishizue's accent is **moss** (*koke* 苔, `#56683A` by day, `#A3B585` by night), the colour that grows on an old foundation stone; Engawa's is soga brown and Tsugite's indigo. Both pass WCAG AA on every ground (5.6 : 1 on washi, 7.8 : 1 on sumi).
-* **The mark:** a timber pillar standing on a flat-topped dressed stone, a touch of moss on the stone's shoulder, the ground beneath. Straight edges only, no circles. The app icon puts it on a deep moss tile (`#2C3622`). `npm run icons` renders the PNGs from `public/icon.svg`.
+* **The mark:** a timber pillar resting on a moss-covered foundation stone, the current parting on either side. Straight edges only, no circles. The app icon puts it on a Koke-fuka tile (`#2F3C26`). The full identity, with its rules and contrast table, is in [BRAND.md](BRAND.md); `npm run icons` renders the PNGs and `favicon.ico`.
 * Every control in the main area is at least 48 CSS px tall.
 * Shippori Mincho is subset to the characters of the UI strings, anchors and helpline names (`npm run fonts`); a test fails if a character is missing.
 

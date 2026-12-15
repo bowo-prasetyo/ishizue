@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Ishizue</title>
+  <!-- The small-size mark (docs/BRAND.md §5): pillar and stone only, drawn
+       larger, because the current's thin lines blur below 24 px. -->
+  <rect width="64" height="64" rx="14" fill="#2f3c26"/>
+  <g transform="translate(3.2 4.6) scale(0.9)">
+    <rect x="24" y="4" width="16" height="29" rx="1" fill="#ece6d6"/>
+    <path d="M21 35H43L51 38.5L56 47L53 54H11L7.5 46.5L12.5 38.5Z" fill="#a3b585"/>
+  </g>
+</svg>

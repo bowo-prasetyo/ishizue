@@ -44,7 +44,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       // Registered in src/main.js with scope ./ (never the origin root, design §2.2).
       injectRegister: false,
-      includeAssets: ['icon.svg', 'favicon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'],
+      includeAssets: ['icon.svg', 'favicon.svg', 'favicon.ico', 'favicon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'],
       manifest: {
         id: './',
         name: 'Ishizue 礎',
@@ -54,7 +54,7 @@ export default defineConfig({
         scope: './',
         display: 'standalone',
         background_color: '#f7f4eb',
-        theme_color: '#2c3622',
+        theme_color: '#2f3c26', // Koke-fuka, the icon tile (docs/BRAND.md §3)
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -66,7 +66,9 @@ export default defineConfig({
         // Caches are named ishizue-*, so Engawa's and Tsugite's are never touched (design §2.2).
         cacheId: 'ishizue',
         // Precache everything, fonts and data included, so Ishizue works fully offline.
-        globPatterns: ['**/*.{js,css,html,svg,png,json,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,json,woff2}'],
+        // The link-preview card is for other sites, not for the app offline.
+        globIgnores: ['**/social-preview.png'],
         // A new release takes over at once; src/services/updates.js then
         // brings open pages up to date, waiting for a breathing session to end.
         skipWaiting: true,

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img">
+  <title>Ishizue mark, for light grounds</title>
+  <rect x="24" y="4" width="16" height="29" rx="1" fill="#1a1b1e"/>
+  <path d="M21 35H43L51 38.5L56 47L53 54H11L7.5 46.5L12.5 38.5Z" fill="#56683a"/>
+  <path d="M2 59H21M43 59H62" fill="none" stroke="#1a1b1e" stroke-width="3" stroke-linecap="round"/>
+</svg>

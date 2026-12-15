@@ -1,5 +1,5 @@
 /* Ishizue theme: washi by day, sumi by night, with moss on the stone
-   (design §6, docs/PHASE1.md §6). Shared palette and type with Engawa and
+   (design §6, docs/BRAND.md). Shared palette and type with Engawa and
    Tsugite, so the three apps feel like rooms of one house. */
 
 /* Self-hosted subset of Shippori Mincho (SIL OFL 1.1, see assets/fonts/OFL.txt).
@@ -19,20 +19,24 @@
 }
 
 :root {
-  /* Shared with Engawa and Tsugite. */
+  /* Brand palette (docs/BRAND.md §3). Shared with Engawa and Tsugite:
+     washi, kinari, sumi, koke and bengara. */
   --washi: #f7f4eb; /* 和紙 paper: day ground */
   --kinari: #ece6d6; /* 生成 unbleached cloth: day surfaces, night text */
   --sumi: #1a1b1e; /* 墨 ink: night ground */
   --sumi-soft: #24262a;
   --sumi-raised: #2d3035;
   --bengara: #8a3324; /* 弁柄 red ochre: warnings, by day */
-  /* Ishizue's own: moss on a foundation stone. */
+  /* Ishizue's own: the garden's moss, grown over a foundation stone.
+     Engawa keeps koke for the garden beyond its veranda; here it is the
+     accent, because moss is what settles on a stone that does not move. */
   --koke: #56683a; /* 苔 moss: day accent (5.6:1 on washi) */
-  --koke-night: #a3b585; /* moss, by night (7.8:1 on sumi) */
+  --koke-night: #a3b585; /* moss in lamplight: night accent (7.8:1 on sumi), the stone in the icon */
   --koke-rgb: 86 104 58;
   --koke-night-rgb: 163 181 133;
-  --ishi: #8a8576; /* 石 stone grey: the stone in the mark and the focal stone */
-  --ishi-night: #6e6a5f;
+  --koke-fuka: #2f3c26; /* 深苔 deep moss: the icon tile and the installed app's title bar */
+  --ishi: #8a8576; /* 石 stone grey: the focal stone, by day (3.3:1, a graphic) */
+  --ishi-night: #6e6a5f; /* stone grey, by night (3.2:1 on sumi) */
 
   /* Day (default) */
   --bg: var(--washi);
@@ -44,6 +48,7 @@
   --accent: var(--koke);
   --accent-soft: rgb(var(--koke-rgb) / 0.14);
   --stone: var(--ishi);
+  --selection: rgb(var(--koke-rgb) / 0.24);
   --focus: var(--koke);
   --danger: var(--bengara);
 
@@ -72,6 +77,7 @@
     --accent: var(--koke-night);
     --accent-soft: rgb(var(--koke-night-rgb) / 0.14);
     --stone: var(--ishi-night);
+    --selection: rgb(var(--koke-night-rgb) / 0.28);
     --focus: var(--koke-night);
     --danger: #e59a8a;
     color-scheme: dark;
@@ -88,6 +94,7 @@
   --accent: var(--koke-night);
   --accent-soft: rgb(var(--koke-night-rgb) / 0.14);
   --stone: var(--ishi-night);
+  --selection: rgb(var(--koke-night-rgb) / 0.28);
   --focus: var(--koke-night);
   --danger: #e59a8a;
   color-scheme: dark;
@@ -132,7 +139,7 @@ h3 { font-size: 1.1rem; }
 
 p { margin: 0 0 1em; }
 
-::selection { background: rgb(var(--koke-rgb) / 0.28); }
+::selection { background: var(--selection); }
 
 a {
   color: var(--accent);
