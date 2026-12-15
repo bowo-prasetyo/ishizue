@@ -1,0 +1,144 @@
+[
+  {
+    "id": "intl-findahelpline",
+    "country": "INTL",
+    "languages": [
+      "en"
+    ],
+    "name": {
+      "en": "Find A Helpline (international directory)",
+      "ja": "Find A Helpline（国際的な相談窓口一覧）",
+      "id": "Find A Helpline (direktori internasional)"
+    },
+    "contact": {
+      "phone": null,
+      "dial": null,
+      "web": "https://findahelpline.com/"
+    },
+    "hours": {
+      "en": "Varies by country",
+      "ja": "国によって異なります",
+      "id": "Berbeda di setiap negara"
+    },
+    "source": "https://findahelpline.com/",
+    "last_verified": "2026-12-13",
+    "verified": true,
+    "notes": "Directory of helplines by country. Phone numbers are listed per country on the site."
+  },
+  {
+    "id": "jp-inochi-no-denwa",
+    "country": "JP",
+    "languages": [
+      "ja"
+    ],
+    "name": {
+      "en": "Inochi no Denwa (Japan Federation of Inochi no Denwa)",
+      "ja": "いのちの電話（一般社団法人 日本いのちの電話連盟）",
+      "id": "Inochi no Denwa (Federasi Jepang Inochi no Denwa)"
+    },
+    "contact": {
+      "phones": [
+        {
+          "label": {
+            "en": "Free call",
+            "ja": "フリーダイヤル（無料）",
+            "id": "Panggilan gratis"
+          },
+          "phone": "0120-783-556",
+          "dial": "0120783556",
+          "hours": {
+            "en": "Daily 16:00–21:00, and on the 10th of each month from 8:00 until 8:00 the next day",
+            "ja": "毎日16時〜21時／毎月10日は午前8時〜翌日午前8時",
+            "id": "Setiap hari pukul 16.00–21.00, dan setiap tanggal 10 mulai pukul 08.00 hingga 08.00 keesokan harinya"
+          }
+        },
+        {
+          "label": {
+            "en": "From IP phones (call charges apply)",
+            "ja": "IP電話から（通話料有料）",
+            "id": "Dari telepon IP (dikenai biaya)"
+          },
+          "phone": "03-6634-7830",
+          "dial": "0366347830",
+          "hours": {
+            "en": "Daily 16:00–21:00, and on the 10th of each month from 8:00 until 8:00 the next day",
+            "ja": "毎日16時〜21時／毎月10日は午前8時〜翌日午前8時",
+            "id": "Setiap hari pukul 16.00–21.00, dan setiap tanggal 10 mulai pukul 08.00 hingga 08.00 keesokan harinya"
+          }
+        },
+        {
+          "label": {
+            "en": "Navi Dial (call charges apply; connects to local centers in turn)",
+            "ja": "ナビダイヤル（通話料有料・各地の窓口に順次おつなぎします）",
+            "id": "Navi Dial (dikenai biaya; disambungkan ke pusat setempat secara bergiliran)"
+          },
+          "phone": "0570-783-556",
+          "dial": "0570783556",
+          "hours": {
+            "en": "10:00–22:00",
+            "ja": "午前10時〜午後10時",
+            "id": "Pukul 10.00–22.00"
+          }
+        }
+      ],
+      "web": "https://inochinodenwa.org/"
+    },
+    "hours": null,
+    "source": "https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel/",
+    "last_verified": "2026-12-13",
+    "verified": true,
+    "notes": "Numbers and hours from the official listing. Local centers are listed on the federation's website."
+  },
+  {
+    "id": "jp-yorisoi-hotline",
+    "country": "JP",
+    "languages": [
+      "ja"
+    ],
+    "name": {
+      "en": "Yorisoi Hotline",
+      "ja": "よりそいホットライン",
+      "id": "Yorisoi Hotline"
+    },
+    "contact": {
+      "phone": "0120-279-338",
+      "dial": "0120279338",
+      "web": "https://www.since2011.net/yorisoi/"
+    },
+    "hours": {
+      "en": "24 hours",
+      "ja": "24時間",
+      "id": "24 jam"
+    },
+    "source": "https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel/",
+    "last_verified": "2026-12-13",
+    "verified": true,
+    "notes": ""
+  },
+  {
+    "id": "id-kemenkes-mental-health",
+    "country": "ID",
+    "languages": [
+      "id"
+    ],
+    "name": {
+      "en": "Ministry of Health mental-health line (119 ext. 8)",
+      "ja": "インドネシア保健省 心の健康相談（119 内線8）",
+      "id": "Layanan kesehatan jiwa Kementerian Kesehatan (119 ekstensi 8)"
+    },
+    "contact": {
+      "phone": "119, ekstensi 8",
+      "dial": "119",
+      "web": "https://www.instagram.com/p/DVsDHq4Dxc7/"
+    },
+    "hours": {
+      "en": "24 hours",
+      "ja": "24時間",
+      "id": "24 jam"
+    },
+    "source": "https://www.komdigi.go.id/berita/artikel/detail/pusat-panggilan-119-dan-laman-resmi-pdskji-kini-bisa-layani-konsultasi-kesehatan-jiwa",
+    "last_verified": "2026-12-13",
+    "verified": true,
+    "notes": "Call 119, then choose extension 8 for mental-health support."
+  }
+]

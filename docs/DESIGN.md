@@ -101,7 +101,7 @@ GitHub Pages serves all three projects from `https://bowo-prasetyo.github.io` (a
 | Service Worker | scope `./` (i.e. `/ishizue/`) | Never register at the origin root. |
 | HTTP | — | Never send `Clear-Site-Data`; it would wipe Engawa and Tsugite too. |
 
-**"Clear all local data"** deletes only the `ishizue` database, `ishizue:` keys and `ishizue-` caches, and the confirmation text says so. The persistence request is origin-wide, which is harmless; the About page notes that it covers all three apps.
+**"Clear all local data"** deletes only the `ishizue` database, `ishizue:` keys and `ishizue-` caches (keeping the app-shell precache, which holds no visitor data; see `docs/PHASE1.md` §5), and the confirmation text says so. The persistence request is origin-wide, which is harmless; the About page notes that it covers all three apps.
 
 **Isolation tests, in all three repositories.** With three neighbors, each app's clear-all test must seed data for *both* of the others:
 
