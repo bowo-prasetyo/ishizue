@@ -3,7 +3,7 @@ import { RouterLink } from 'vue-router'
 import { useI18n } from '../i18n/index.js'
 import { siblingUrl } from '../services/siblings.js'
 const { t, locale } = useI18n()
-const SIBLINGS = ['engawa', 'tsugite']
+const SIBLINGS = ['engawa', 'tsugite', 'tsumugi']
 </script>
 
 <template>

@@ -1,6 +1,6 @@
-// Ishizue, Engawa and Tsugite share an origin, and with it IndexedDB,
-// localStorage and Cache Storage. Clearing Ishizue must leave both
-// neighbors' data intact (design §2.2).
+// Ishizue, Engawa, Tsugite and Tsumugi share an origin, and with it
+// IndexedDB, localStorage and Cache Storage. Clearing Ishizue must leave all
+// three neighbors' data intact (design §2.2).
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { openDB } from 'idb'
@@ -20,6 +20,8 @@ function fakeCaches(names) {
 const ENGAWA_ENTRY = { id: 'e1', createdAt: 1, updatedAt: 1, text: 'An Engawa journal entry' }
 const TSUGITE_FRAGMENT = { schemaVersion: 1, id: 'f1', createdAt: 1, updatedAt: 1, kind: 'scrap', text: 'A Tsugite scrap' }
 
+const TSUMUGI_THREAD = { schemaVersion: 1, id: 't1', createdAt: 1, updatedAt: 1, waymarkId: null, inwardNote: 'I was rushing.', outwardStep: 'I listened.', reflection: '', locale: 'en' }
+
 async function seedNeighbors() {
   const engawa = await openDB('engawa', 2, {
     upgrade(database) {
@@ -36,6 +38,16 @@ async function seedNeighbors() {
   })
   await tsugite.put('fragments', TSUGITE_FRAGMENT)
   tsugite.close()
+  const tsumugi = await openDB('tsumugi', 1, {
+    upgrade(database) {
+      database.createObjectStore('threads', { keyPath: 'id' }).createIndex('createdAt', 'createdAt')
+      database.createObjectStore('compass', { keyPath: 'id' }).createIndex('createdAt', 'createdAt')
+    },
+  })
+  await tsumugi.put('threads', TSUMUGI_THREAD)
+  tsumugi.close()
+  localStorage.setItem('tsumugi:focusMood', '"neighborly"')
+  localStorage.setItem('tsumugi:logLock', '{"salt":"c2FsdA==","hash":"aGFzaA==","iterations":1000}')
   localStorage.setItem('engawa:locale', '"ja"')
   localStorage.setItem('engawa:theme', '"night"')
   localStorage.setItem('tsugite:climate', '"tropical"')
@@ -47,7 +59,7 @@ beforeEach(() => {
 })
 
 describe('clear all Ishizue data', () => {
-  it('removes Ishizue’s database, keys and data caches, and nothing of Engawa’s or Tsugite’s', async () => {
+  it('removes Ishizue’s database, keys and data caches, and nothing of Engawa’s, Tsugite’s or Tsumugi’s', async () => {
     await seedNeighbors()
     await addStone({ text: 'My breath does not have to rush.', pinned: true })
     writePreference('cadence', 'box')
@@ -59,6 +71,8 @@ describe('clear all Ishizue data', () => {
       'engawa-sounds',
       'tsugite-models-v1',
       'tsugite-precache-v2-https://bowo-prasetyo.github.io/tsugite/',
+      'tsumugi-precache-v2-https://bowo-prasetyo.github.io/tsumugi/',
+      'tsumugi-later-data-v1',
     ])
 
     const result = await clearAllIshizueData({ storage: localStorage, cacheStorage: caches })
@@ -88,6 +102,15 @@ describe('clear all Ishizue data', () => {
     expect(caches.names()).toContain('tsugite-models-v1')
     expect(caches.names()).toContain('tsugite-precache-v2-https://bowo-prasetyo.github.io/tsugite/')
 
+    // Tsumugi is untouched.
+    const tsumugi = await openDB('tsumugi', 1)
+    expect(await tsumugi.getAll('threads')).toEqual([TSUMUGI_THREAD])
+    tsumugi.close()
+    expect(localStorage.getItem('tsumugi:focusMood')).toBe('"neighborly"')
+    expect(localStorage.getItem('tsumugi:logLock')).toContain('"iterations":1000')
+    expect(caches.names()).toContain('tsumugi-precache-v2-https://bowo-prasetyo.github.io/tsumugi/')
+    expect(caches.names()).toContain('tsumugi-later-data-v1')
+
     expect(localStorage.getItem('unrelated')).toBe('keep me')
     await closeDb()
   })
@@ -108,6 +131,7 @@ describe('clear all Ishizue data', () => {
     expect(isClearableCache('ishizue-precache-v2-x')).toBe(false)
     expect(isClearableCache('engawa-anything')).toBe(false)
     expect(isClearableCache('tsugite-models-v1')).toBe(false)
+    expect(isClearableCache('tsumugi-later-data-v1')).toBe(false)
     expect(isClearableCache('workbox-precache-v2-x')).toBe(false)
   })
 
