@@ -14,6 +14,7 @@ export const PREFERENCES = {
   motion: { values: ['system', 'reduced'], fallback: 'system' },
   audioPreset: { values: ['silent', 'earth-drone', 'soft-rain', 'stone-pulse'], fallback: 'silent' },
   haptics: { values: [false, true], fallback: false },
+  pocket: { values: [false, true], fallback: false },
 }
 
 /** Sound volume, 0 to 1 (design §4.2). */

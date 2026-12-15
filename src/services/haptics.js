@@ -13,6 +13,11 @@ export const PATTERNS = {
   rest: null,
 }
 
+// Navigators that have been asked to vibrate, so stopping never calls
+// vibrate() on a page that has not: Chrome logs that as an error before the
+// visitor's first tap.
+const buzzed = new WeakSet()
+
 export function hapticsSupported(nav = globalThis.navigator) {
   return typeof nav?.vibrate === 'function'
 }
@@ -22,7 +27,9 @@ export function pulseFor(phase, nav = globalThis.navigator) {
   const pattern = PATTERNS[phase]
   if (!pattern || !hapticsSupported(nav)) return false
   try {
-    return nav.vibrate(pattern) === true
+    const ok = nav.vibrate(pattern) === true
+    if (ok) buzzed.add(nav)
+    return ok
   } catch {
     return false
   }
@@ -30,7 +37,8 @@ export function pulseFor(phase, nav = globalThis.navigator) {
 
 /** Stop any vibration in progress. */
 export function stopHaptics(nav = globalThis.navigator) {
-  if (!hapticsSupported(nav)) return
+  if (!hapticsSupported(nav) || !buzzed.has(nav)) return
+  buzzed.delete(nav)
   try {
     nav.vibrate(0)
   } catch {

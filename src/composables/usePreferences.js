@@ -5,6 +5,8 @@ import { PREFERENCES, readPreference, writePreference } from '../services/settin
 
 const theme = ref(readPreference('theme'))
 const motion = ref(readPreference('motion'))
+// Pocket Mode (design §4.3): the Anchor for one hand on a crowded train.
+const pocket = ref(readPreference('pocket'))
 
 watchEffect(() => {
   const root = globalThis.document?.documentElement
@@ -29,9 +31,11 @@ export function usePreferences() {
   return {
     theme,
     motion,
+    pocket,
     THEMES: PREFERENCES.theme.values,
     MOTIONS: PREFERENCES.motion.values,
     setTheme: (value) => set(theme, 'theme', value),
     setMotion: (value) => set(motion, 'motion', value),
+    setPocket: (value) => set(pocket, 'pocket', value),
   }
 }

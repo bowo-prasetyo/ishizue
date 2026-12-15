@@ -13,7 +13,15 @@ import {
   removeStone,
   updateStone,
 } from '../services/storage.js'
-import { BackupError, backupFileName, downloadFile, parseBackup, toBackupJson } from '../services/exporter.js'
+import {
+  BackupError,
+  backupFileName,
+  downloadFile,
+  parseBackup,
+  toBackupJson,
+  toTsugiteFragments,
+  tsugiteFileName,
+} from '../services/exporter.js'
 import { clearAllIshizueData } from '../services/clear.js'
 
 const { t, locale } = useI18n()
@@ -91,12 +99,23 @@ async function togglePin(stone) {
 
 async function remove(id) {
   await removeStone(id)
+  forTsugite.value = forTsugite.value.filter((chosen) => chosen !== id)
   confirming.value = null
   await refresh()
 }
 
 function exportBackup() {
   downloadFile(backupFileName(), toBackupJson(stones.value), 'application/json')
+}
+
+// For Tsugite (design §4.3): the visitor chooses which stones to send.
+const forTsugite = ref([])
+const chosenStones = computed(() => stones.value.filter((s) => forTsugite.value.includes(s.id)))
+
+function exportForTsugite() {
+  if (!chosenStones.value.length) return
+  downloadFile(tsugiteFileName(), toTsugiteFragments(chosenStones.value), 'application/json')
+  say(t('stones.tsugiteSaved', { n: chosenStones.value.length }))
 }
 
 async function importBackup(event) {
@@ -117,6 +136,7 @@ async function clearAll() {
   const { storageBlocked } = await clearAllIshizueData()
   confirmClear.value = false
   stones.value = [] // listing again would recreate an empty database
+  forTsugite.value = []
   say(storageBlocked ? t('stones.clearedBlocked') : t('stones.cleared'))
 }
 </script>
@@ -191,6 +211,24 @@ async function clearAll() {
       </div>
     </section>
 
+    <section v-if="stones.length" aria-labelledby="tsugite-title">
+      <h2 id="tsugite-title">{{ t('stones.tsugiteTitle') }}</h2>
+      <p class="muted small">{{ t('stones.tsugiteIntro') }}</p>
+      <fieldset class="tsugite">
+        <legend class="small">{{ t('stones.tsugiteChoose') }}</legend>
+        <label v-for="stone in stones" :key="stone.id" class="check small choose">
+          <input v-model="forTsugite" type="checkbox" :value="stone.id" />
+          <span :lang="stone.locale">{{ stone.text }}</span>
+        </label>
+      </fieldset>
+      <div class="actions">
+        <button type="button" :disabled="!chosenStones.length" @click="exportForTsugite">
+          {{ t('stones.tsugiteExport', { n: chosenStones.length }) }}
+        </button>
+      </div>
+      <p class="muted small">{{ t('stones.tsugiteHow') }}</p>
+    </section>
+
     <section aria-labelledby="clear-title">
       <h2 id="clear-title">{{ t('stones.clearTitle') }}</h2>
       <p class="muted small">{{ t('stones.clearIntro') }}</p>
@@ -215,6 +253,10 @@ async function clearAll() {
 .text { font-family: var(--font-serif); font-size: 1.1rem; overflow-wrap: anywhere; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .confirm { width: 100%; margin: 0; }
+.tsugite { border: 0; padding: 0; margin: 0 0 0.75rem; display: grid; gap: 0.25rem; }
+.choose { align-items: flex-start; padding: 0.6rem 0; font-family: var(--font-serif); font-size: 1rem; }
+.choose input { margin-top: 0.35rem; flex: none; }
+.choose span { overflow-wrap: anywhere; }
 .notice { border-left: 3px solid var(--accent); padding-left: 0.75rem; }
 .notice.error { border-left-color: var(--danger); color: var(--danger); }
 </style>
