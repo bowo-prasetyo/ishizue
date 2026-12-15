@@ -18,6 +18,7 @@ const { theme, setTheme, THEMES } = usePreferences()
     </RouterLink>
 
     <nav :aria-label="t('nav.main')" class="nav">
+      <RouterLink to="/ground">{{ t('nav.ground') }}</RouterLink>
       <RouterLink to="/stones">{{ t('nav.stones') }}</RouterLink>
       <RouterLink to="/about">{{ t('nav.about') }}</RouterLink>
       <RouterLink to="/support" class="support">{{ t('nav.support') }}</RouterLink>

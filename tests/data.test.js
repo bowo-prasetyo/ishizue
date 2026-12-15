@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { checkUpstream, validateAnchors, validateSupport } from '../scripts/validate-data.js'
+import { checkUpstream, validateAnchors, validateGrounding, validateSupport } from '../scripts/validate-data.js'
 import { pickAnchor } from '../src/services/anchors.js'
 import { verifiedFor } from '../src/services/support.js'
 import { localized } from '../src/services/data.js'
@@ -52,5 +52,22 @@ describe('data files', () => {
     expect(await checkUpstream(local, serve(local))).toEqual([])
     expect((await checkUpstream(local, serve(`${local}\n`)))[0]).toMatch(/npm run sync:support/)
     expect((await checkUpstream(local, async () => ({ ok: false, status: 404 })))[0]).toMatch(/404/)
+  })
+
+  it('accepts the shipped grounding steps and rejects a flow that does not count down', () => {
+    expect(validateGrounding(read('grounding-steps.json'))).toEqual([])
+    const lang = (text) => ({ en: text, ja: text, id: text })
+    const step = (id, count) => ({ id, count, prompt: lang('Notice'), hint: lang('Slowly') })
+    const text = validateGrounding({
+      steps: [step('a', 2), step('b', 2), step('c', 9), { id: 'd', count: 1, prompt: { en: 'x' }, hint: lang('y'.repeat(201)) }],
+      closings: [{ id: 'z', text: lang('Here.') }, { id: 'z', text: lang('Here.') }],
+    }).join('\n')
+    expect(text).toMatch(/counts must go down/)
+    expect(text).toMatch(/count must be a whole number from 1 to 5/)
+    expect(text).toMatch(/prompt\.ja is required/)
+    expect(text).toMatch(/hint\.en is longer than 200/)
+    expect(text).toMatch(/duplicate id/)
+    expect(validateGrounding([])).toHaveLength(1)
+    expect(validateGrounding({ steps: [], closings: [] })).toHaveLength(2)
   })
 })

@@ -32,6 +32,7 @@ WEIGHTS = {400: "ShipporiMincho-Regular.ttf", 600: "ShipporiMincho-SemiBold.ttf"
 def text_sources():
     yield from sorted((ROOT / "src" / "i18n").glob("*.js"))
     yield ROOT / "public" / "data" / "anchors.json"  # curated lines on the Anchor screen
+    yield ROOT / "public" / "data" / "grounding-steps.json"  # grounding prompts and closing lines
     yield ROOT / "public" / "data" / "support.json"  # helpline names are headings
 
 
