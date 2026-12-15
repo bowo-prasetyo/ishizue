@@ -12,6 +12,21 @@ export const PREFERENCES = {
   duration: { values: ['30', '60', 'open'], fallback: '60' },
   announce: { values: ['off', 'first-cycles', 'every-phase'], fallback: 'first-cycles' },
   motion: { values: ['system', 'reduced'], fallback: 'system' },
+  audioPreset: { values: ['silent', 'earth-drone', 'soft-rain', 'stone-pulse'], fallback: 'silent' },
+  haptics: { values: [false, true], fallback: false },
+}
+
+/** Sound volume, 0 to 1 (design §4.2). */
+export function readVolume(fallback = 0.6) {
+  const value = readSetting('volume', fallback)
+  return typeof value === 'number' && value >= 0 && value <= 1 ? value : fallback
+}
+
+export function writeVolume(value) {
+  const number = Number(value)
+  if (!Number.isFinite(number)) return false
+  writeSetting('volume', Math.min(1, Math.max(0, number)))
+  return true
 }
 
 function store() {

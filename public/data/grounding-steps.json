@@ -1,0 +1,80 @@
+{
+  "steps": [
+    {
+      "id": "feel-three",
+      "count": 3,
+      "prompt": {
+        "en": "Feel three places where something is holding you up.",
+        "ja": "からだを支えているところを、三つ感じてみる。",
+        "id": "Rasakan tiga tempat di mana tubuhmu sedang ditopang."
+      },
+      "hint": {
+        "en": "Your feet on the floor. Your weight on the seat. A hand on a rail, a strap or your knee.",
+        "ja": "床についた足。座面にあずけた重さ。手すりやつり革、ひざに置いた手。",
+        "id": "Kaki di lantai. Berat tubuh di kursi. Tangan di pegangan, tali, atau lututmu."
+      }
+    },
+    {
+      "id": "hear-two",
+      "count": 2,
+      "prompt": {
+        "en": "Find two steady sounds beneath the noise.",
+        "ja": "騒がしさの下にある、変わらない音を二つ見つける。",
+        "id": "Temukan dua suara yang tetap di balik kebisingan."
+      },
+      "hint": {
+        "en": "One near and one far, perhaps. A hum, a fan, the rhythm of wheels, your own breath.",
+        "ja": "近くの音と遠くの音をひとつずつ。機械の低いうなり、換気の音、車輪のリズム、自分の息。",
+        "id": "Mungkin satu yang dekat dan satu yang jauh. Dengung mesin, kipas, irama roda, napasmu sendiri."
+      }
+    },
+    {
+      "id": "see-one",
+      "count": 1,
+      "prompt": {
+        "en": "Rest your eyes on one thing that is not moving.",
+        "ja": "動いていないものをひとつ見つけて、目を休ませる。",
+        "id": "Istirahatkan matamu pada satu benda yang tidak bergerak."
+      },
+      "hint": {
+        "en": "A pillar, a sign, the edge of a table. Notice its colour and its outline. Let your eyes stay there for a few breaths.",
+        "ja": "柱、看板、机の角。その色と輪郭を眺めて、何呼吸かそこに目をとどめる。",
+        "id": "Sebuah tiang, papan tanda, tepi meja. Perhatikan warna dan garis tepinya. Biarkan matamu di sana selama beberapa napas."
+      }
+    }
+  ],
+  "closings": [
+    {
+      "id": "here-now",
+      "text": {
+        "en": "I am here. My feet are on the ground.",
+        "ja": "わたしはここにいる。足は地面についている。",
+        "id": "Aku ada di sini. Kakiku menapak di tanah."
+      }
+    },
+    {
+      "id": "steady-thing",
+      "text": {
+        "en": "There is always one steady thing to look at.",
+        "ja": "見つめられる動かないものは、いつもどこかにある。",
+        "id": "Selalu ada satu hal yang tenang untuk dipandang."
+      }
+    },
+    {
+      "id": "beneath-noise",
+      "text": {
+        "en": "Beneath the noise, something steady keeps going.",
+        "ja": "騒がしさの下で、変わらない何かが続いている。",
+        "id": "Di balik kebisingan, ada sesuatu yang tetap berjalan tenang."
+      }
+    },
+    {
+      "id": "held-up",
+      "text": {
+        "en": "Something is always holding me up.",
+        "ja": "いつも何かが、わたしを支えてくれている。",
+        "id": "Selalu ada yang menopangku."
+      }
+    }
+  ]
+}

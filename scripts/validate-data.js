@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Validates the data in public/data (design §2.3, docs/PHASE1.md §4).
-//   npm run validate:data       anchors.json and support.json
+//   npm run validate:data       anchors.json, grounding-steps.json and support.json
 //   npm run validate:upstream   also checks that support.json still matches
 //                               Engawa's, which is the source of truth
 import { readFileSync } from 'node:fs'
@@ -46,6 +46,41 @@ export function validateAnchors(anchors) {
       else if (text.length > ANCHOR_MAX_LENGTH) errors.push(`anchors.json[${i}] (${a.id}): text.${lang} is longer than ${ANCHOR_MAX_LENGTH} characters`)
     }
   })
+  return errors
+}
+
+export const GROUNDING_TEXT_MAX = 200
+
+const localizedRequired = (field, where, max, errors) => {
+  for (const lang of LANGUAGES) {
+    const text = field?.[lang]
+    if (!isNonEmpty(text)) errors.push(`${where}.${lang} is required`)
+    else if (text.length > max) errors.push(`${where}.${lang} is longer than ${max} characters`)
+  }
+}
+
+/** grounding-steps.json: the 3-2-1 flow, counting down, and closing lines (docs/PHASE2.md §2). */
+export function validateGrounding(data) {
+  const errors = []
+  const file = 'grounding-steps.json'
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return [`${file}: must be an object with steps and closings`]
+  const { steps, closings } = data
+  if (!Array.isArray(steps) || steps.length === 0) errors.push(`${file}: steps must be a non-empty array`)
+  else {
+    checkIds(steps, `${file} steps`, errors)
+    steps.forEach((step, i) => {
+      const where = `${file} steps[${i}] (${step?.id})`
+      if (!Number.isInteger(step?.count) || step.count < 1 || step.count > 5) errors.push(`${where}: count must be a whole number from 1 to 5`)
+      else if (i > 0 && step.count >= steps[i - 1].count) errors.push(`${where}: counts must go down, as in 3-2-1`)
+      localizedRequired(step?.prompt, `${where}: prompt`, ANCHOR_MAX_LENGTH, errors)
+      localizedRequired(step?.hint, `${where}: hint`, GROUNDING_TEXT_MAX, errors)
+    })
+  }
+  if (!Array.isArray(closings) || closings.length === 0) errors.push(`${file}: closings must be a non-empty array`)
+  else {
+    checkIds(closings, `${file} closings`, errors)
+    closings.forEach((c, i) => localizedRequired(c?.text, `${file} closings[${i}] (${c?.id}): text`, ANCHOR_MAX_LENGTH, errors))
+  }
   return errors
 }
 
@@ -106,7 +141,7 @@ export async function checkUpstream(local, fetcher = globalThis.fetch) {
 async function main() {
   const dataDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'data')
   const raw = (name) => readFileSync(join(dataDir, name), 'utf8')
-  const errors = [...validateAnchors(JSON.parse(raw('anchors.json')))]
+  const errors = [...validateAnchors(JSON.parse(raw('anchors.json'))), ...validateGrounding(JSON.parse(raw('grounding-steps.json')))]
   const support = validateSupport(JSON.parse(raw('support.json')))
   errors.push(...support.errors)
   for (const w of support.warnings) console.warn(`warning: ${w}`)

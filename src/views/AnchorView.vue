@@ -6,7 +6,10 @@ import { RouterLink } from 'vue-router'
 import { useI18n } from '../i18n/index.js'
 import { usePreferences } from '../composables/usePreferences.js'
 import { sessionRunning } from '../composables/useSession.js'
-import { PREFERENCES, readPreference, writePreference } from '../services/settings.js'
+import { useSound } from '../composables/useSound.js'
+import { PREFERENCES, readPreference, readSetting, writePreference, writeSetting } from '../services/settings.js'
+import { LOOKAHEAD_MS, PRESETS, SCHEDULE_EVERY_MS, boundariesBetween } from '../services/audio.js'
+import { hapticsSupported, pulseFor, stopHaptics } from '../services/haptics.js'
 import { getPinnedStone } from '../services/storage.js'
 import { loadAnchors, pickAnchor } from '../services/anchors.js'
 import { localized } from '../services/data.js'
@@ -55,19 +58,51 @@ watch(duration, (value) => writePreference('duration', value))
 watch(announce, (value) => writePreference('announce', value))
 const cadenceKey = { 'extended-exhale': 'extendedExhale', box: 'box', 'slow-wave': 'slowWave' }
 
+// --- Sound and touch (design §4.2) -----------------------------------------
+const sound = useSound()
+const haptics = ref(readPreference('haptics'))
+watch(haptics, (value) => writePreference('haptics', value))
+const canVibrate = hapticsSupported()
+// The headphones hint shows the first time a sound is chosen, then not again.
+const headphonesHint = ref(false)
+function choosePreset(preset) {
+  sound.setPreset(preset)
+  if (preset !== 'silent' && !readSetting('headphonesHintSeen', false)) {
+    headphonesHint.value = true
+    writeSetting('headphonesHintSeen', true)
+  }
+}
+
 // --- The session -----------------------------------------------------------
 // status: 'idle' before the first breath, 'running', then 'done' or 'stopped'.
 const status = ref('idle')
 const phase = ref('in')
 const ring = ref(null)
 const spoken = ref('')
-const now = () => performance.now()
+const pageClock = () => performance.now()
+const audioClock = () => sound.engine.now()
+// While sound plays, the session runs on the audio clock, so the ring and
+// the sound share one timeline; otherwise on the page clock.
+let clock = pageClock
 let startedAt = 0
 let skipped = 0 // milliseconds of holds ended early
 let total = Infinity
 let frame = 0
 let last = { cycle: -1, index: -1 }
 let speakTimer = 0
+let scheduler = 0
+let scheduledTo = 0 // elapsed time up to which sound cues are scheduled
+
+function elapsed() {
+  return clock() - startedAt + skipped
+}
+
+/** Move the session onto another clock without a jump in elapsed time. */
+function useClock(next) {
+  const at = elapsed()
+  clock = next
+  startedAt = clock() + skipped - at
+}
 
 function speak(text) {
   // Clear first, so the same words ("Breathe in") are announced again.
@@ -81,33 +116,87 @@ function setLevel(level) {
 }
 
 function tick() {
-  const elapsed = now() - startedAt + skipped
-  if (elapsed >= total) return finish('done')
-  const at = phaseAt(cadence.value, elapsed)
+  const now = elapsed()
+  if (now >= total) return finish('done')
+  const at = phaseAt(cadence.value, now)
   setLevel(at.level)
   if (at.cycle !== last.cycle || at.index !== last.index) {
     phase.value = at.phase
     if (last.cycle >= 0 && shouldAnnounce(announce.value, at.cycle, at.index)) speak(t(`anchor.phases.${at.phase}`))
+    // Vibration only works while the page is visible, which is when frames run.
+    if (last.cycle >= 0 && haptics.value) pulseFor(at.phase)
     last = { cycle: at.cycle, index: at.index }
   }
   frame = requestAnimationFrame(tick)
 }
 
+/**
+ * Top up the sound's schedule: every phase that starts in the next few
+ * seconds is cued at its exact time on the audio clock. Runs on a timer,
+ * not on frames, so sound keeps time with the screen off.
+ */
+function scheduleAhead() {
+  if (!sound.state.playing || status.value !== 'running') return
+  const now = elapsed()
+  if (now >= total) return finish('done')
+  const until = Math.min(now + LOOKAHEAD_MS, total)
+  for (const boundary of boundariesBetween(cadence.value, scheduledTo, until, total)) {
+    sound.engine.cue(boundary, (clock() + boundary.at - now) / 1000)
+  }
+  if (until === total && scheduledTo < total) sound.engine.fadeOutAt((clock() + total - now) / 1000)
+  scheduledTo = until
+}
+
+/** Cue the phase already under way, from now to its end. */
+function cueCurrent() {
+  const now = elapsed()
+  const at = phaseAt(cadence.value, now)
+  sound.engine.cue({ phase: at.phase, ms: at.remaining }, clock() / 1000)
+  scheduledTo = now + 1 // the next boundary onwards
+}
+
+async function startSound() {
+  if (sound.state.preset === 'silent') return
+  if (!(await sound.play()) || status.value !== 'running') return
+  useClock(audioClock)
+  cueCurrent()
+  scheduleAhead()
+  clearInterval(scheduler)
+  scheduler = setInterval(scheduleAhead, SCHEDULE_EVERY_MS)
+}
+
+function stopSound() {
+  clearInterval(scheduler)
+  scheduler = 0
+  if (clock === audioClock) useClock(pageClock)
+  if (sound.state.playing) sound.stop()
+}
+
+function toggleSound() {
+  if (sound.state.playing) stopSound()
+  else startSound()
+}
+
 function begin() {
   total = sessionLength(cadence.value, duration.value)
-  startedAt = now()
+  clock = pageClock
   skipped = 0
+  startedAt = clock()
   last = { cycle: -1, index: -1 }
   status.value = 'running'
   sessionRunning.value = true
   if (announce.value !== 'off') speak(t('anchor.started', { phase: t('anchor.phases.in') }))
   cancelAnimationFrame(frame)
   frame = requestAnimationFrame(tick)
+  if (haptics.value) pulseFor('in')
+  startSound() // within the click, as browsers require
 }
 
 function finish(how) {
   cancelAnimationFrame(frame)
   frame = 0
+  stopSound()
+  stopHaptics()
   status.value = how
   sessionRunning.value = false
   setLevel(0)
@@ -119,12 +208,20 @@ const holding = computed(() => status.value === 'running' && isStill(phase.value
 /** A tap during a hold ends it (design §4.1). */
 function endHold() {
   if (!holding.value) return
-  skipped += skipForHold(cadence.value, now() - startedAt + skipped)
+  skipped += skipForHold(cadence.value, elapsed())
+  if (sound.state.playing) {
+    // What was scheduled assumed the hold would run its course.
+    sound.engine.cancelAfter(clock() / 1000)
+    cueCurrent()
+    scheduleAhead()
+  }
 }
 
 onBeforeUnmount(() => {
   cancelAnimationFrame(frame)
   clearTimeout(speakTimer)
+  stopSound()
+  stopHaptics()
   sessionRunning.value = false
 })
 </script>
@@ -172,6 +269,14 @@ onBeforeUnmount(() => {
       </button>
       <template v-else>
         <button v-if="holding" type="button" @click="endHold">{{ t('anchor.endHold') }}</button>
+        <button
+          v-if="sound.state.supported && sound.state.preset !== 'silent'"
+          type="button"
+          :aria-pressed="sound.state.playing ? 'true' : 'false'"
+          @click="toggleSound"
+        >
+          {{ sound.state.playing ? t('anchor.soundOff') : t('anchor.soundOn') }}
+        </button>
         <button type="button" @click="finish('stopped')">{{ t('anchor.stop') }}</button>
       </template>
     </div>
@@ -197,6 +302,40 @@ onBeforeUnmount(() => {
         </label>
       </fieldset>
 
+      <fieldset v-if="sound.state.supported" class="choices">
+        <legend>{{ t('anchor.sound') }}</legend>
+        <label v-for="name in PRESETS" :key="name" class="choice">
+          <input
+            type="radio"
+            name="sound"
+            :value="name"
+            :checked="sound.state.preset === name"
+            @change="choosePreset(name)"
+          />
+          <span>
+            {{ t(`anchor.sounds.${name}.name`) }}
+            <small>{{ t(`anchor.sounds.${name}.detail`) }}</small>
+          </span>
+        </label>
+      </fieldset>
+      <p v-else class="muted small">{{ t('anchor.soundUnavailable') }}</p>
+      <p v-if="headphonesHint && sound.state.preset !== 'silent'" class="muted small hint" role="status">
+        {{ t('anchor.headphones') }}
+      </p>
+      <label v-if="sound.state.supported && sound.state.preset !== 'silent'" class="volume small">
+        {{ t('anchor.volume') }}
+        <input
+          type="range"
+          min="0"
+          max="1"
+          step="0.05"
+          :value="sound.state.volume"
+          @input="sound.setVolume($event.target.value)"
+        />
+      </label>
+
+      <p class="ground-link"><RouterLink to="/ground">{{ t('anchor.ground') }}</RouterLink></p>
+
       <details class="more">
         <summary>{{ t('anchor.settingsTitle') }}</summary>
         <label class="field">
@@ -213,7 +352,15 @@ onBeforeUnmount(() => {
             <option v-for="mode in MOTIONS" :key="mode" :value="mode">{{ t(`anchor.motionModes.${mode}`) }}</option>
           </select>
         </label>
-        <p><RouterLink to="/stones">{{ t('anchor.writeOwn') }}</RouterLink></p>
+        <template v-if="canVibrate">
+          <label class="check small">
+            <input v-model="haptics" type="checkbox" />
+            {{ t('anchor.haptics') }}
+          </label>
+          <p class="muted small">{{ t('anchor.hapticsHint') }}</p>
+        </template>
+        <p v-else class="muted small">{{ t('anchor.hapticsUnsupported') }}</p>
+        <p class="ground-link"><RouterLink to="/stones">{{ t('anchor.writeOwn') }}</RouterLink></p>
       </details>
     </div>
 
@@ -318,6 +465,11 @@ onBeforeUnmount(() => {
   justify-content: center;
 }
 .field { display: grid; gap: 0.25rem; margin: 0.75rem 0; font-size: 0.9rem; }
+.check { display: flex; gap: 0.6rem; align-items: center; min-height: var(--touch); }
+.check input { width: 1.25rem; height: 1.25rem; }
+.volume { display: grid; gap: 0.25rem; width: 100%; max-width: 20rem; }
+.volume input { min-height: var(--touch); }
+.ground-link a { display: inline-flex; align-items: center; min-height: var(--touch); }
 
 /* Always in the same place, never moving or pulsing (design §4.1). */
 .person { margin: 0.5rem 0 0; }

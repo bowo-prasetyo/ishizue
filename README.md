@@ -21,7 +21,8 @@ Ishizue is the third sibling of [Engawa](https://github.com/bowo-prasetyo/engawa
 ## Documents
 
 * [Design document](docs/DESIGN.md): architecture, data model and phased plan
-* [Phase 1](docs/PHASE1.md): what ships now, and how each exit criterion is checked
+* [Phase 1](docs/PHASE1.md): the Anchor, Personal Stones and support, and how each exit criterion is checked
+* [Phase 2](docs/PHASE2.md): the grounding flow, procedural sound and vibration
 * [Brand identity](docs/BRAND.md): the mark, colour, type and icons, and why
 
 ## Development
