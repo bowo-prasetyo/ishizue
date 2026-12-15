@@ -2,7 +2,7 @@
 
 *A pocket anchor for stillness amid chaos.*
 
-<img src="public/icon.svg" alt="The Ishizue mark: a pillar standing on a foundation stone" width="72" height="72" />
+<img src="docs/brand/lockup.svg" alt="Ishizue 礎: a timber pillar resting on a moss-covered foundation stone, the current parting around it" width="265" height="64" />
 
 The *ishizue* is the foundation stone set beneath a pillar in a Japanese wooden house. When the earth shakes, the building sways on the stone instead of breaking. Ishizue is a small stone like that: open it on a crowded train, before a hard conversation or in a sudden wave of too much, and the first breath is one tap away.
 
@@ -22,6 +22,7 @@ Ishizue is the third sibling of [Engawa](https://github.com/bowo-prasetyo/engawa
 
 * [Design document](docs/DESIGN.md): architecture, data model and phased plan
 * [Phase 1](docs/PHASE1.md): what ships now, and how each exit criterion is checked
+* [Brand identity](docs/BRAND.md): the mark, colour, type and icons, and why
 
 ## Development
 

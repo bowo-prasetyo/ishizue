@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640">
+  <title>Ishizue 礎 · A pocket anchor for stillness amid chaos</title>
+  <!-- 1280 x 640; everything sits inside the central 1200 x 628 so 1.91:1 crops lose only
+       ground. Rendered to public/social-preview.png by `npm run icons`, with the bundled
+       Shippori Mincho. The lines are the subtitles of meta.title in src/i18n.
+       Set on Koke-fuka, the deep moss of the icon tile: Engawa's card is night,
+       Tsugite's is day, Ishizue's is the ground under the garden. -->
+  <rect width="1280" height="640" fill="#2f3c26"/>
+  <g transform="translate(118 132) scale(4.4)">
+    <rect x="24" y="4" width="16" height="29" rx="1" fill="#ece6d6"/>
+    <path d="M21 35H43L51 38.5L56 47L53 54H11L7.5 46.5L12.5 38.5Z" fill="#a3b585"/>
+    <path d="M2 59H21M43 59H62" fill="none" stroke="#ece6d6" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g font-family="Shippori Mincho, serif">
+    <text x="470" y="206" font-size="88" font-weight="600" letter-spacing="7" fill="#ece6d6">礎</text>
+    <text x="586" y="206" font-size="52" letter-spacing="3" fill="#c9c6b2">Ishizue</text>
+    <text x="472" y="290" font-size="36" fill="#ece6d6">A pocket anchor for stillness amid chaos</text>
+    <text x="472" y="356" font-size="26" fill="#c9c6b2">ざわめきの中で静けさを保つ、ポケットの礎</text>
+    <text x="472" y="402" font-size="24" fill="#c9c6b2">Jangkar saku untuk tenang di tengah keramaian</text>
+  </g>
+  <!-- A still horizon under the facts, in moss. -->
+  <path d="M96 510H1184" fill="none" stroke="#a3b585" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+  <text x="640" y="572" text-anchor="middle" font-family="Shippori Mincho, serif" font-size="19" fill="#c9c6b2" letter-spacing="0.5">Paced breathing  ·  Works offline  ·  No accounts, no tracking  ·  A sibling of Engawa 縁側 and Tsugite 継手</text>
+</svg>

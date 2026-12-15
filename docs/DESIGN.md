@@ -224,7 +224,7 @@ ishizue/
 │   ├── DESIGN.md                 # this document
 │   └── TSUGITE_CONTRACT.md       # Phase 3: fragment export shape, mirrored in Tsugite
 ├── public/
-│   ├── icon.svg, icon-*.png
+│   ├── icon.svg, favicon.svg, favicon.ico, icon-*.png
 │   └── data/
 │       ├── anchors.json          # curated default grounding lines (en, ja, id)
 │       ├── grounding-steps.json  # Phase 2 sensory grounding prompts (en, ja, id)
@@ -270,7 +270,7 @@ ishizue/
 * **Zero visitor connections:** like *Engawa* and *Tsugite*, *Ishizue* has no accounts, no public feeds, no analytics and no peer-to-peer communication.
 * **Immutable strict CSP:** `connect-src 'self'` is set at build time and never loosened. Because *Ishizue* uses no AI models or external media, no third-party request ever occurs. Links to support services in `support.json` are ordinary navigations opened by the visitor, not requests made by the app. GitHub Pages sends no CSP header, so the service worker is held to same-origin URLs by review and by `csp.test.js`.
 * **Good neighbor on a shared origin:** strictly scoped to the `ishizue` database, `ishizue:` keys and `ishizue-` caches, verified by isolation tests in all three repositories (§2.2).
-* **Shared visual language:** the *washi* (`#F7F4EB`) and *sumi* (`#1A1B1E`) palette, subsetted *Shippori Mincho*, WCAG 2.2 AA contrast and `prefers-reduced-motion` support, so the three apps feel like rooms built by the same carpenter.
+* **Shared visual language:** the *washi* (`#F7F4EB`) and *sumi* (`#1A1B1E`) palette, subsetted *Shippori Mincho*, WCAG 2.2 AA contrast and `prefers-reduced-motion` support, so the three apps feel like rooms built by the same carpenter. Ishizue's own mark and moss accent are set out in [BRAND.md](BRAND.md).
 * **Careful wording:** no health claims in the interface (§1.2); support resources are verified upstream in Engawa (§2.3).
 
 ---

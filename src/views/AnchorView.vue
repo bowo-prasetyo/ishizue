@@ -151,9 +151,10 @@ onBeforeUnmount(() => {
         @click="endHold"
       >
         <span ref="ring" class="ring"></span>
-        <svg class="stone" viewBox="0 0 64 20" aria-hidden="true" focusable="false">
-          <path d="M4 18L8 7.5Q9.5 4 13 3.8L51 3.2Q55 3.3 56.5 6.6L60 18Z" />
-          <rect x="0" y="17.5" width="64" height="2.5" rx="1.25" />
+        <!-- The stone of the mark (docs/BRAND.md §2), with the current parting around it. -->
+        <svg class="stone" viewBox="0 33 64 28" aria-hidden="true" focusable="false">
+          <path d="M21 35H43L51 38.5L56 47L53 54H11L7.5 46.5L12.5 38.5Z" />
+          <path class="current" d="M2 59H21M43 59H62" />
         </svg>
       </button>
       <p class="phase" aria-hidden="true">
@@ -273,7 +274,13 @@ onBeforeUnmount(() => {
   margin-top: 14%; /* sits low in the circle, inside it even at its smallest */
 }
 .stone path { fill: var(--stone); }
-.stone rect { fill: var(--text); opacity: 0.75; }
+.stone .current {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
 
 /* Reduced motion: the ring keeps its size and only its depth of colour
    changes; the phase label carries the rhythm (design §4.1). */

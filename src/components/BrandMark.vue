@@ -1,7 +1,8 @@
 <script setup>
-// Ishizue's mark (docs/PHASE1.md §6): a timber pillar standing on a dressed
-// foundation stone, moss on the stone's shoulder, the ground beneath. The same
-// drawing as public/icon.svg.
+// Ishizue's mark (docs/BRAND.md §2): a timber pillar resting on a
+// moss-covered foundation stone, the current parting on either side. The same
+// drawing as public/icon.svg. Pillar and current take the text colour (ink by
+// day, Kinari by night); the stone is always moss, in the accent of the theme.
 defineProps({
   size: { type: Number, default: 32 },
 })
@@ -9,10 +10,9 @@ defineProps({
 
 <template>
   <svg class="brand-mark" :width="size" :height="size" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-    <rect x="23" y="7" width="18" height="34.5" rx="1" fill="currentColor" />
-    <path class="stone" d="M8 53L11.5 45Q12.8 42 16 41.8L47.5 41.2Q51 41.3 52.3 44.2L56 53Z" />
-    <path class="moss" d="M12.6 44.4Q14 42.2 17.5 41.9" />
-    <rect x="4" y="53" width="56" height="4" rx="2" fill="currentColor" />
+    <rect x="24" y="4" width="16" height="29" rx="1" fill="currentColor" />
+    <path class="stone" d="M21 35H43L51 38.5L56 47L53 54H11L7.5 46.5L12.5 38.5Z" />
+    <path class="current" d="M2 59H21M43 59H62" />
   </svg>
 </template>
 
@@ -21,11 +21,11 @@ defineProps({
   flex: none;
   color: var(--text);
 }
-.stone { fill: var(--stone); }
-.moss {
+.stone { fill: var(--accent); }
+.current {
   fill: none;
-  stroke: var(--accent);
-  stroke-width: 2.5;
+  stroke: currentColor;
+  stroke-width: 3;
   stroke-linecap: round;
 }
 </style>

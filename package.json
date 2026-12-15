@@ -16,7 +16,8 @@
     "sync:support": "node scripts/sync-support.js",
     "check": "npm run validate:data && npm test && npm run build",
     "fonts": "python3 scripts/subset-fonts.py",
-    "icons": "node scripts/build-icons.js"
+    "icons": "node scripts/build-icons.js",
+    "lockup": "python3 scripts/build-lockup.py"
   },
   "dependencies": {
     "idb": "^8.0.4",
