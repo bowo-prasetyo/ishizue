@@ -1,7 +1,8 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 import { useI18n } from './i18n/index.js'
+import { usePreferences } from './composables/usePreferences.js'
 import AppHeader from './components/AppHeader.vue'
 import { updateReady } from './services/updates.js'
 
@@ -9,6 +10,10 @@ const { t, locale } = useI18n()
 const route = useRoute()
 const main = ref(null)
 const offline = ref(!navigator.onLine)
+// Pocket Mode keeps only the essentials on the Anchor (design §4.3): the
+// header and its notices step aside; the support link stays on the page.
+const { pocket } = usePreferences()
+const pocketAnchor = computed(() => pocket.value && route.path === '/')
 // The first view appears at once: someone opening Ishizue in a hard moment
 // should not wait for a fade (design §1.4). Later navigations fade gently.
 const fade = ref(false)
@@ -57,12 +62,14 @@ watch(
 
 <template>
   <a class="skip-link" href="#main" @click.prevent="main?.focus()">{{ t('common.skip') }}</a>
-  <AppHeader />
-  <p v-if="offline" class="offline small muted" role="status">{{ t('common.offline') }}</p>
-  <p v-if="updateReady" class="update small" role="status">
-    {{ t('common.updateReady') }}
-    <button type="button" class="quiet" @click="reload">{{ t('common.reload') }}</button>
-  </p>
+  <template v-if="!pocketAnchor">
+    <AppHeader />
+    <p v-if="offline" class="offline small muted" role="status">{{ t('common.offline') }}</p>
+    <p v-if="updateReady" class="update small" role="status">
+      {{ t('common.updateReady') }}
+      <button type="button" class="quiet" @click="reload">{{ t('common.reload') }}</button>
+    </p>
+  </template>
   <main id="main" ref="main" tabindex="-1">
     <RouterView v-slot="{ Component }">
       <Transition :name="fade ? 'fade' : 'instant'" mode="out-in">

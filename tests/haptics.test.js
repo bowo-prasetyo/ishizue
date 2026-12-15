@@ -22,7 +22,21 @@ describe('haptics', () => {
     expect(pulseFor('in', {})).toBe(false)
     expect(pulseFor('in', { vibrate: () => false })).toBe(false)
     expect(pulseFor('in', { vibrate: () => { throw new Error('blocked') } })).toBe(false)
-    expect(() => stopHaptics({ vibrate: () => { throw new Error('blocked') } })).not.toThrow()
+    const throwing = { vibrate: vi.fn(() => true) }
+    pulseFor('in', throwing)
+    throwing.vibrate.mockImplementation(() => { throw new Error('blocked') })
+    expect(() => stopHaptics(throwing)).not.toThrow()
     expect(() => stopHaptics({})).not.toThrow()
+  })
+
+  it('only cancels vibration it started', () => {
+    const vibrate = vi.fn(() => true)
+    stopHaptics({ vibrate })
+    expect(vibrate).not.toHaveBeenCalled()
+    const nav = { vibrate }
+    pulseFor('out', nav)
+    stopHaptics(nav)
+    stopHaptics(nav)
+    expect(vibrate.mock.calls).toEqual([[[25, 90, 25]], [0]])
   })
 })

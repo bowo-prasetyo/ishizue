@@ -157,6 +157,8 @@ Sensory grounding exercises run **in component memory only**, so visitors never 
 | `ishizue:haptics` | `boolean` | `false` |
 | `ishizue:announce` | `"off" \| "first-cycles" \| "every-phase"` | `"first-cycles"` |
 | `ishizue:motion` | `"system" \| "reduced"` | `"system"` |
+| `ishizue:volume` | `0`–`1` (Phase 2) | `0.6` |
+| `ishizue:pocket` | `boolean` (Phase 3, Pocket Mode) | `false` |
 
 Browsers cannot sense ambient light, so the theme never guesses at "dim environments"; it follows the system setting unless the visitor chooses.
 
@@ -208,7 +210,8 @@ Browsers cannot sense ambient light, so the theme never guesses at "dim environm
   * **Pocket Mode:** high-contrast, large-type mode for one-handed thumb use on crowded transit. It hides all secondary chrome so only the breath anchor, the audio toggle, the support link and a single steady sentence remain. All controls sit in the lower half of the screen, with touch targets of at least 48 × 48 CSS px.
   * **Keeping the screen awake:** Pocket Mode requests a **Screen Wake Lock** (`navigator.wakeLock`) while a session runs, where supported, and re-requests it when the page becomes visible again. Where it is unsupported, the UI says the screen may dim. Without a wake lock, a locked screen stops visuals and haptics; audio cues continue only while the browser keeps the `AudioContext` running.
   * **Export a stone to Tsugite:** visitors who also use *Tsugite* can export one or more Personal Stones as a Tsugite fragment file to weave into a later vignette or verse. The apps stay decoupled at runtime: this is a file, not a shared database read.
-    * Format (`{ "app": "ishizue", "kind": "tsugite-fragments", "schemaVersion": 1, "fragments": [...] }`), each fragment with `kind: "line"`, the stone's `text` and `locale`, and `source: { "type": "ishizue", "stoneId": "..." }`.
+    * Format (`{ "app": "ishizue", "kind": "tsugite-fragments", "schemaVersion": 1, "fragments": [...] }`), each fragment with `kind: "line"`, the stone's `text`, `locale` and `createdAt`, and `source: { "type": "ishizue", "stoneId": "..." }`.
+    * In Tsugite, `line` already means a verse stanza, which is never listed on its own, so Tsugite stores each stone as its own scrap kind, `ishizue`, as it does for Engawa's reflections (`engawa`). See [PHASE3.md](PHASE3.md) §4.
     * **This needs work in Tsugite too.** Tsugite's importer today accepts only Tsugite backups and Engawa exports, and its `source.type` values do not include `ishizue`. The contract is written in `docs/TSUGITE_CONTRACT.md` in this repository and mirrored in Tsugite, following the pattern of Engawa's `TSUGITE_CONTRACT.md` and `tsugite-contract.test.js`: a contract test here pins the exported shape, and Tsugite adds an importer branch and its own test.
 
 ---
@@ -282,7 +285,7 @@ ishizue/
 2. **Phase 2: Sensory Grounding & Tactile Audio.** Single-card 3-2-1 grounding flow (`grounding-steps.json`), procedural audio (`audio.js`), opt-in haptics (`haptics.js`).
    * *Exit criteria:* audio is off by default, starts only on a user gesture, fades in and out smoothly and stays in step with the breath; haptics are hidden with an explanation on browsers without the Vibration API (including Safari on iOS) and never throw.
 3. **Phase 3: Pocket Mode & Suite Interoperability.** One-handed Pocket Mode with Screen Wake Lock, and the Tsugite fragment export.
-   * *Exit criteria:* Pocket Mode passes mobile-viewport touch-target checks (≥ 48 × 48 CSS px, controls in the lower half); wake lock is released when a session ends; `docs/TSUGITE_CONTRACT.md` exists in both repositories, `tsugite-contract.test.js` passes here, and an exported stone imports cleanly into *Tsugite* as a `line` fragment with `source.type: "ishizue"`.
+   * *Exit criteria:* Pocket Mode passes mobile-viewport touch-target checks (≥ 48 × 48 CSS px, controls in the lower half); wake lock is released when a session ends; `docs/TSUGITE_CONTRACT.md` exists in both repositories, `tsugite-contract.test.js` passes here, and an exported stone imports cleanly into *Tsugite* as a scrap (`kind: "ishizue"`) with `source.type: "ishizue"`.
 
 ---
 

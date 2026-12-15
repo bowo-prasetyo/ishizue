@@ -1,7 +1,7 @@
 <script setup>
 // The Anchor (design §4.1): the pinned stone or a curated line, a focal stone
 // and one Begin button. The first breath is one tap away.
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useI18n } from '../i18n/index.js'
 import { usePreferences } from '../composables/usePreferences.js'
@@ -10,6 +10,7 @@ import { useSound } from '../composables/useSound.js'
 import { PREFERENCES, readPreference, readSetting, writePreference, writeSetting } from '../services/settings.js'
 import { LOOKAHEAD_MS, PRESETS, SCHEDULE_EVERY_MS, boundariesBetween } from '../services/audio.js'
 import { hapticsSupported, pulseFor, stopHaptics } from '../services/haptics.js'
+import { createWakeLock, wakeLockSupported } from '../services/wakeLock.js'
 import { getPinnedStone } from '../services/storage.js'
 import { loadAnchors, pickAnchor } from '../services/anchors.js'
 import { localized } from '../services/data.js'
@@ -24,7 +25,7 @@ import {
 } from '../services/breath.js'
 
 const { t, locale } = useI18n()
-const { motion, MOTIONS, setMotion } = usePreferences()
+const { motion, MOTIONS, setMotion, pocket, setPocket } = usePreferences()
 
 // --- The steady line -------------------------------------------------------
 const pinned = shallowRef(null)
@@ -47,6 +48,13 @@ const line = computed(() => {
   if (pinned.value) return { text: pinned.value.text, lang: pinned.value.locale, label: t('anchor.stoneLabel') }
   if (anchor.value) return { ...localized(anchor.value.text, locale.value), label: t('anchor.curatedLabel') }
   return null
+})
+
+// In Pocket Mode the type is large, so a long stone steps down a size to
+// leave the controls within reach of a thumb.
+const lineSize = computed(() => {
+  const length = line.value?.text.length ?? 0
+  return length > 140 ? 'is-long' : length > 70 ? 'is-medium' : 'is-short'
 })
 
 // --- Preferences -----------------------------------------------------------
@@ -72,6 +80,23 @@ function choosePreset(preset) {
     writeSetting('headphonesHintSeen', true)
   }
 }
+
+// --- Pocket Mode (design §4.3, docs/PHASE3.md §2) ----------------------------
+// One hand, large type, only the essentials; the screen kept awake while a
+// session runs, where the browser allows it.
+const wakeLock = createWakeLock()
+const canKeepAwake = wakeLockSupported()
+const beginButton = ref(null)
+async function setPocketMode(on) {
+  setPocket(on)
+  await nextTick()
+  globalThis.scrollTo?.(0, 0)
+  beginButton.value?.focus()
+}
+watch(pocket, (on) => {
+  if (on && status.value === 'running') wakeLock.acquire()
+  else if (!on) wakeLock.release()
+})
 
 // --- The session -----------------------------------------------------------
 // status: 'idle' before the first breath, 'running', then 'done' or 'stopped'.
@@ -189,6 +214,7 @@ function begin() {
   cancelAnimationFrame(frame)
   frame = requestAnimationFrame(tick)
   if (haptics.value) pulseFor('in')
+  if (pocket.value) wakeLock.acquire()
   startSound() // within the click, as browsers require
 }
 
@@ -197,6 +223,7 @@ function finish(how) {
   frame = 0
   stopSound()
   stopHaptics()
+  wakeLock.release()
   status.value = how
   sessionRunning.value = false
   setLevel(0)
@@ -222,15 +249,16 @@ onBeforeUnmount(() => {
   clearTimeout(speakTimer)
   stopSound()
   stopHaptics()
+  wakeLock.release()
   sessionRunning.value = false
 })
 </script>
 
 <template>
-  <div class="anchor page" :class="[`is-${status}`]">
+  <div class="anchor page" :class="[`is-${status}`, { pocket }]">
     <h1 class="visually-hidden">{{ t('anchor.title') }}</h1>
 
-    <figure v-if="line" class="line">
+    <figure v-if="line" class="line" :class="lineSize">
       <figcaption class="muted small">{{ line.label }}</figcaption>
       <blockquote :lang="line.lang">{{ line.text }}</blockquote>
     </figure>
@@ -264,7 +292,7 @@ onBeforeUnmount(() => {
     </div>
 
     <div class="controls">
-      <button v-if="status !== 'running'" type="button" class="primary begin" @click="begin">
+      <button v-if="status !== 'running'" ref="beginButton" type="button" class="primary begin" @click="begin">
         {{ status === 'idle' ? t('anchor.begin') : t('anchor.again') }}
       </button>
       <template v-else>
@@ -281,7 +309,19 @@ onBeforeUnmount(() => {
       </template>
     </div>
 
-    <div v-if="status !== 'running'" class="options">
+    <template v-if="pocket && status !== 'running'">
+      <p class="small summary">
+        {{ t(`anchor.cadences.${cadenceKey[cadence]}.name`) }} · {{ t(`anchor.durations.${duration}`) }}
+      </p>
+      <p v-if="!canKeepAwake" class="small summary">{{ t('anchor.pocket.mayDim') }}</p>
+    </template>
+
+    <div v-if="!pocket && status !== 'running'" class="options">
+      <div class="pocket-entry">
+        <button type="button" @click="setPocketMode(true)">{{ t('anchor.pocket.enter') }}</button>
+        <p class="muted small">{{ t('anchor.pocket.hint') }}</p>
+      </div>
+
       <fieldset class="choices">
         <legend>{{ t('anchor.rhythm') }}</legend>
         <label v-for="name in CADENCE_NAMES" :key="name" class="choice">
@@ -364,9 +404,14 @@ onBeforeUnmount(() => {
       </details>
     </div>
 
-    <p class="person">
-      <RouterLink to="/support">{{ t('nav.support') }}</RouterLink>
-    </p>
+    <div class="bottom">
+      <p class="person">
+        <RouterLink to="/support">{{ t('nav.support') }}</RouterLink>
+      </p>
+      <button v-if="pocket && status !== 'running'" type="button" class="quiet leave" @click="setPocketMode(false)">
+        {{ t('anchor.pocket.leave') }}
+      </button>
+    </div>
   </div>
 </template>
 
@@ -478,5 +523,48 @@ onBeforeUnmount(() => {
   align-items: center;
   min-height: var(--touch);
   padding: 0 1rem;
+}
+.pocket-entry { display: grid; justify-items: center; gap: 0.25rem; max-width: 28rem; }
+.pocket-entry p { margin: 0; }
+
+/* Pocket Mode (design §4.3): high contrast, large type, one hand. The steady
+   line stays at the top, the stone in the middle; every control sits in the
+   lower half, where a thumb reaches, at least 56 px tall. */
+.anchor.pocket {
+  --text-muted: var(--text);
+  --line: var(--stone);
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-width: 30rem;
+  padding: 1.25rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  gap: 0.75rem;
+  font-size: 1.125rem;
+}
+.pocket .line figcaption { margin-bottom: 0; }
+.pocket .line blockquote { font-size: 1.75rem; font-weight: 600; line-height: 1.55; }
+.pocket .line.is-medium blockquote { font-size: 1.4rem; }
+.pocket .line.is-long blockquote { font-size: 1.15rem; }
+.pocket .focal { --size: min(56vw, 26dvh); }
+.pocket .ring { border-width: 3px; }
+.pocket .stone .current { opacity: 1; }
+.pocket .phase { font-size: 2rem; font-weight: 600; margin-top: 0.25rem; min-height: 0; line-height: 1.4; }
+.pocket .stage { flex: 1 0 auto; justify-content: center; }
+.pocket.is-done .phase,
+.pocket.is-stopped .phase { font-size: 1.25rem; font-weight: 400; }
+.pocket .controls { width: 100%; flex-direction: column; align-items: stretch; }
+.pocket .controls button { min-height: 3.5rem; font-size: 1.2rem; border-width: 2px; }
+.pocket .controls button:not(.primary) { border-color: var(--text); }
+.pocket .summary { margin: 0; color: var(--text); }
+.pocket .bottom { width: 100%; display: flex; gap: 0.75rem; }
+.pocket .person { margin: 0; flex: 1 1 0; }
+.pocket .person a { width: 100%; justify-content: center; min-height: 3.5rem; font-size: 1.15rem; font-weight: 600; padding: 0 0.5rem; line-height: 1.3; }
+.pocket .leave { flex: 1 1 0; min-height: 3.5rem; font-size: 1rem; line-height: 1.3; }
+/* Short screens (an iPhone SE): a smaller ring and closer spacing keep the
+   controls on screen even under a long stone. */
+@media (max-height: 640px) {
+  .anchor.pocket { gap: 0.5rem; padding-top: 0.75rem; }
+  .pocket .focal { --size: min(48vw, 20dvh); }
+  .pocket .line.is-long blockquote { font-size: 1.05rem; line-height: 1.5; }
+  .pocket.is-running .phase { font-size: 1.6rem; }
 }
 </style>

@@ -23,6 +23,8 @@ Ishizue is the third sibling of [Engawa](https://github.com/bowo-prasetyo/engawa
 * [Design document](docs/DESIGN.md): architecture, data model and phased plan
 * [Phase 1](docs/PHASE1.md): the Anchor, Personal Stones and support, and how each exit criterion is checked
 * [Phase 2](docs/PHASE2.md): the grounding flow, procedural sound and vibration
+* [Phase 3](docs/PHASE3.md): Pocket Mode, keeping the screen awake, and stones for Tsugite
+* [Tsugite contract](docs/TSUGITE_CONTRACT.md): the file Ishizue gives Tsugite
 * [Brand identity](docs/BRAND.md): the mark, colour, type and icons, and why
 
 ## Development
