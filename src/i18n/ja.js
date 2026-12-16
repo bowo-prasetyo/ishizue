@@ -3,6 +3,7 @@ export default {
     languageName: '日本語',
     title: '礎 Ishizue · ざわめきの中で静けさを保つ、ポケットの礎',
     description: '世界が騒がしくなったときのための、呼吸のペースと自分の言葉。アカウントも追跡もなく、すべてはあなたの端末の中にとどまります。',
+    noscript: '礎の呼吸の手引きをこの端末で使うには、JavaScript が必要です。',
   },
   brand: { name: 'Ishizue', tagline: '重さをあずける礎石。' },
   nav: { main: 'メイン', home: '礎', ground: '地に足を', stones: 'あなたの石', about: 'このアプリについて', support: '人と話したいとき' },

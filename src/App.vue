@@ -4,6 +4,7 @@ import { RouterView, useRoute, useRouter } from 'vue-router'
 import { useI18n } from './i18n/index.js'
 import { usePreferences } from './composables/usePreferences.js'
 import AppHeader from './components/AppHeader.vue'
+import SiteFooter from './components/SiteFooter.vue'
 import { updateReady } from './services/updates.js'
 
 const { t, locale } = useI18n()
@@ -77,6 +78,7 @@ watch(
       </Transition>
     </RouterView>
   </main>
+  <SiteFooter v-if="!pocketAnchor" />
 </template>
 
 <style scoped>
