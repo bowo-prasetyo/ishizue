@@ -145,10 +145,15 @@ describe('clear all Ishizue data', () => {
     }
   })
 
-  it('opens only the "ishizue" database and registers the worker under ./', async () => {
+  it('opens only the "ishizue" database and registers the worker at the app root', async () => {
     const { readFileSync } = await import('node:fs')
     expect(readFileSync('src/services/storage.js', 'utf8')).toMatch(/export const DB_NAME = 'ishizue'/)
-    expect(readFileSync('src/main.js', 'utf8')).toMatch(/register\('\.\/sw\.js', \{ scope: '\.\/' \}\)/)
+    // The app root (/ishizue/), found from any language page, never the origin root.
+    const main = readFileSync('src/main.js', 'utf8')
+    expect(main).toMatch(/const root = appRoot\(location\.href, pageLocale\(\)\)/)
+    expect(main).toMatch(/register\(new URL\('sw\.js', root\), \{ scope: root\.pathname \}\)/)
+    const { appRoot } = await import('../src/i18n/pages.js')
+    expect(appRoot('https://bowo-prasetyo.github.io/ishizue/ja/#/ground', 'ja').pathname).toBe('/ishizue/')
     expect(readFileSync('vite.config.js', 'utf8')).toMatch(/cacheId: 'ishizue'/)
   })
 })

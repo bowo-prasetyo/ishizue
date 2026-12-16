@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { VitePWA } from 'vite-plugin-pwa'
+import { localePages, SOCIAL_IMAGE } from './scripts/locale-pages.js'
 
 // Strict Content Security Policy (design §2, §6). Ishizue makes no request to
 // any other origin, ever, so everything is 'self' and never relaxed at
@@ -40,9 +41,11 @@ export default defineConfig({
   plugins: [
     vue(),
     contentSecurityPolicy(),
+    localePages(),
     VitePWA({
       registerType: 'autoUpdate',
-      // Registered in src/main.js with scope ./ (never the origin root, design §2.2).
+      // Registered in src/main.js at the app root, never the origin root
+      // (design §2.2): the language pages live one folder down (design §2.4).
       injectRegister: false,
       includeAssets: ['icon.svg', 'favicon.svg', 'favicon.ico', 'favicon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'],
       manifest: {
@@ -68,7 +71,7 @@ export default defineConfig({
         // Precache everything, fonts and data included, so Ishizue works fully offline.
         globPatterns: ['**/*.{js,css,html,svg,png,ico,json,woff2}'],
         // The link-preview card is for other sites, not for the app offline.
-        globIgnores: ['**/social-preview.png'],
+        globIgnores: [SOCIAL_IMAGE],
         // A new release takes over at once; src/services/updates.js then
         // brings open pages up to date, waiting for a breathing session to end.
         skipWaiting: true,

@@ -3,6 +3,7 @@ export default {
     languageName: 'Bahasa Indonesia',
     title: 'Ishizue 礎 · Jangkar saku untuk tenang di tengah keramaian',
     description: 'Napas yang teratur dan kata-katamu sendiri, untuk saat dunia terasa bising. Tanpa akun, tanpa pelacakan: semuanya tetap di perangkatmu.',
+    noscript: 'Ishizue memerlukan JavaScript untuk menjalankan panduan napasnya di perangkat ini.',
   },
   brand: { name: 'Ishizue', tagline: 'Batu umpak tempat menumpukan beban.' },
   nav: { main: 'Utama', home: 'Jangkar', ground: 'Membumi', stones: 'Batumu', about: 'Tentang', support: 'Butuh seseorang?' },

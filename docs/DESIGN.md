@@ -116,6 +116,23 @@ Crisis resources must be correct, and each entry carries a `last_verified` date.
 * `scripts/validate-data.js` checks the copy against the schema, and in CI (`validate.yml`) compares its hash with Engawa's file on the default branch, failing with a "run `npm run sync:support`" message when they differ.
 * Corrections are made in Engawa first, then synced.
 
+### 2.4 Language Pages and Search
+
+Language is chosen in the browser, so without help a search engine would see only English at one address, and the Japanese and Indonesian *Ishizue* would never appear in results. Like its siblings (Engawa design §7.7), *Ishizue* gives **every language its own address**, all built from the one `index.html` by `scripts/locale-pages.js`, copied from Engawa:
+
+| Address | Language | `<html>` |
+|---|---|---|
+| `/ishizue/` | English, also `x-default` | `lang="en"` |
+| `/ishizue/ja/` | 日本語 | `lang="ja" data-locale="ja"` |
+| `/ishizue/id/` | Bahasa Indonesia | `lang="id" data-locale="id"` |
+
+* **Per page:** its own `<title>`, meta description and `<noscript>` text from the language's `meta.*` strings, a canonical link, `hreflang` links to the others and `x-default`, and Open Graph tags with `public/social-preview.png`. `sitemap.xml` lists the three pages with their alternates. Absolute URLs come from `homepage` in `package.json`, or `ISHIZUE_SITE_URL` for a fork; with neither, those tags and the sitemap are left out.
+* **Which language shows:** a language page always shows its language, because that is what the search result or link promised, and visiting it does not change `ishizue:locale`. The root keeps the saved choice, then the browser's languages (§3.3). Choosing a language moves the address to that language's page with `history.replaceState`, keeping the hash route; Back and Forward follow the address.
+* **Paths:** `src/i18n/pages.js` finds the app root from any page. Data files are fetched from the root, and the service worker is registered at the root with the root as its scope (§2.2), so all three pages work offline.
+* **Text before the app starts:** not every crawler runs JavaScript, so each page also carries a short introduction inside `<div id="app">`: `meta.title` as the one `<h1>`, the About page's opening, "what Ishizue is, and is not" and privacy list, and the links below, in the page's language (`PRERENDER`). The app replaces it when it starts. It is plain HTML, with nothing for the security policy to block.
+* **Links crawlers can follow:** the language switcher is a `<select>` and the views are hash routes, so neither gives a crawler a link. The introduction and the footer of every view (`SiteFooter.vue`, hidden in Pocket Mode with the header) carry plain links to each language's page (with `hreflang`) and to the sibling apps in the page's language.
+* **robots.txt:** crawlers read it only at the root of a host, so the sitemap is submitted directly, e.g. in Google Search Console.
+
 ---
 
 ## 3. Data Model (`ishizue` IndexedDB & `localStorage`)
@@ -149,7 +166,7 @@ Sensory grounding exercises run **in component memory only**, so visitors never 
 
 | Key | Values | Default |
 |---|---|---|
-| `ishizue:locale` | `"en" \| "ja" \| "id"` | from the browser language, else `en` |
+| `ishizue:locale` | `"en" \| "ja" \| "id"` | from the browser language, else `en`; a language page (§2.4) shows its own language without changing it |
 | `ishizue:theme` | `"system" \| "washi" \| "sumi"` | `"system"` (follows `prefers-color-scheme`) |
 | `ishizue:cadence` | `"extended-exhale" \| "box" \| "slow-wave"` | `"extended-exhale"` |
 | `ishizue:duration` | `"30" \| "60" \| "open"` | `"60"` |
@@ -236,7 +253,7 @@ ishizue/
 │   ├── main.js, App.vue, router.js
 │   ├── styles/sanctuary.css      # shared palette & typography with Engawa & Tsugite
 │   ├── assets/fonts/             # subsetted Shippori Mincho + OFL.txt
-│   ├── i18n/                     # UI strings (en, ja, id)
+│   ├── i18n/                     # UI strings (en, ja, id); pages.js: language page addresses (§2.4)
 │   ├── services/
 │   │   ├── storage.js            # IndexedDB "ishizue" (stones store) & migrations
 │   │   ├── settings.js           # localStorage, "ishizue:" prefix only
@@ -260,6 +277,7 @@ ishizue/
 │   └── tsugite-contract.test.js  # Phase 3: exported fragment shape
 ├── scripts/
 │   ├── sync-support.js           # copy support.json from Engawa (§2.3)
+│   ├── locale-pages.js           # ./ja/, ./id/ pages, hreflang, sitemap, crawler intro (§2.4)
 │   └── validate-data.js          # JSON schema, support.json parity, font-subset coverage
 └── .github/workflows/
     ├── validate.yml

@@ -6,7 +6,7 @@
 
 The *ishizue* is the foundation stone set beneath a pillar in a Japanese wooden house. When the earth shakes, the building sways on the stone instead of breaking. Ishizue is a small stone like that: open it on a crowded train, before a hard conversation or in a sudden wave of too much, and the first breath is one tap away.
 
-**Open it:** [bowo-prasetyo.github.io/ishizue](https://bowo-prasetyo.github.io/ishizue/). It works offline after the first visit and can be installed to a phone's home screen.
+**Open it:** [bowo-prasetyo.github.io/ishizue](https://bowo-prasetyo.github.io/ishizue/), in English, [日本語](https://bowo-prasetyo.github.io/ishizue/ja/) or [Bahasa Indonesia](https://bowo-prasetyo.github.io/ishizue/id/). It works offline after the first visit and can be installed to a phone's home screen.
 
 Ishizue is a self-guided aid, not a medical or crisis service. "Need a person?" is on every screen.
 
@@ -31,7 +31,7 @@ Ishizue is a self-guided aid, not a medical or crisis service. "Need a person?" 
 
 **For Tsugite.** Choose stones and save them as a file; Tsugite brings them in as scraps to weave into a vignette or a fable.
 
-**Everywhere:** English, 日本語 and Bahasa Indonesia; a washi (light) and sumi (dark) theme that follows your device; reduced motion; screen-reader announcements that do not tire.
+**Everywhere:** English, 日本語 and Bahasa Indonesia, each with its own address; a washi (light) and sumi (dark) theme that follows your device; reduced motion; screen-reader announcements that do not tire.
 
 ## Private by design
 

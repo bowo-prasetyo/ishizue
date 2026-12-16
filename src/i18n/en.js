@@ -3,6 +3,7 @@ export default {
     languageName: 'English',
     title: 'Ishizue 礎 · A pocket anchor for stillness amid chaos',
     description: 'Paced breathing and your own steady words, for the moments the world gets loud. No accounts, no tracking: everything stays on your device.',
+    noscript: 'Ishizue needs JavaScript to run its breathing guide on this device.',
   },
   brand: { name: 'Ishizue', tagline: 'A foundation stone to set your weight on.' },
   nav: { main: 'Main', home: 'Anchor', ground: 'Ground', stones: 'Your stones', about: 'About', support: 'Need a person?' },

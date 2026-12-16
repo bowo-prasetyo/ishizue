@@ -1,8 +1,9 @@
-// Static data files in public/data, resolved against the app's own address so
-// they load from /ishizue/ on GitHub Pages and from / in development.
-export function dataUrl(name, doc = globalThis.document) {
-  return new URL(`data/${name}`, doc.baseURI).href
-}
+// Static data files in public/data, always from the app root, so they load
+// from /ishizue/ on GitHub Pages, from / in development, and from the language
+// pages one folder down (./ja/, ./id/, design §2.4).
+import { dataUrl } from '../i18n/pages.js'
+
+export { dataUrl }
 
 export async function loadData(name, fetcher = globalThis.fetch) {
   const response = await fetcher(dataUrl(name))
