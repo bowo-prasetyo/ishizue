@@ -1,6 +1,6 @@
 // "Clear all Ishizue data" (design §2.2).
 //
-// Engawa and Tsugite live on the same origin and share IndexedDB,
+// Engawa, Tsugite, Tsumugi and Shikii live on the same origin and share IndexedDB,
 // localStorage and Cache Storage with Ishizue. So this removes only what is
 // Ishizue's: never localStorage.clear(), never an unprefixed cache, never
 // Clear-Site-Data.

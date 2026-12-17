@@ -39,11 +39,11 @@ Ishizue is a self-guided aid, not a medical or crisis service. "Need a person?" 
 * Your stones and settings stay in this browser, on this device. **Your stones** has a backup file and a way to bring it back, and **Clear all Ishizue data** removes everything Ishizue keeps.
 * The grounding exercise and breathing sessions are never recorded.
 
-## A sanctuary of three rooms
+## A sanctuary of five rooms
 
-Ishizue is the third sibling of [Engawa](https://github.com/bowo-prasetyo/engawa) (縁側, the veranda, for unhurried evening rest) and [Tsugite](https://github.com/bowo-prasetyo/tsugite) (継手, the joinery, for binding everyday fragments into something whole). All three draw on the Wali Songo's quiet tradition and on Japanese architecture. Ishizue's inspiration is the Javanese saying *ngeli ning ora keli*, "drift with the current, but do not be swept away", which tradition links to Sunan Kalijaga's *tapa ngeli*.
+Ishizue is the third of five sibling apps, with [Engawa](https://github.com/bowo-prasetyo/engawa) (縁側, the veranda, for unhurried evening rest), [Tsugite](https://github.com/bowo-prasetyo/tsugite) (継手, the joinery, for binding everyday fragments into something whole), [Tsumugi](https://github.com/bowo-prasetyo/tsumugi) (紡ぎ, the spun thread, for a quiet question paired with a small kindness) and [Shikii](https://github.com/bowo-prasetyo/shikii) (敷居, the threshold, for noticing before stepping into shared spaces). All five draw on the Wali Songo's quiet tradition and on Japanese architecture. Ishizue's inspiration is the Javanese saying *ngeli ning ora keli*, "drift with the current, but do not be swept away", which tradition links to Sunan Kalijaga's *tapa ngeli*.
 
-The three apps are served from `bowo-prasetyo.github.io`, so they share the browser's storage. Ishizue only ever uses the IndexedDB database `ishizue`, `localStorage` keys starting with `ishizue:` and caches starting with `ishizue-`. Never clear storage wholesale: `tests/isolation.test.js` checks that clearing Ishizue leaves Engawa's and Tsugite's data intact. Ishizue never reads its siblings' data, and Tsugite never reads Ishizue's: stones travel only in a file the visitor saves and brings in ([docs/TSUGITE_CONTRACT.md](docs/TSUGITE_CONTRACT.md)).
+The five apps are served from `bowo-prasetyo.github.io`, so they share the browser's storage. Ishizue only ever uses the IndexedDB database `ishizue`, `localStorage` keys starting with `ishizue:` and caches starting with `ishizue-`. Never clear storage wholesale: `tests/isolation.test.js` checks that clearing Ishizue leaves the other four apps' data intact. Ishizue never reads its siblings' data, and Tsugite never reads Ishizue's: stones travel only in a file the visitor saves and brings in ([docs/TSUGITE_CONTRACT.md](docs/TSUGITE_CONTRACT.md)).
 
 ## Documents
 
