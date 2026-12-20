@@ -168,6 +168,7 @@ export default {
       'バックアップの保存とすべての消去は「あなたの石」からできます。',
     ],
     siblingsTitle: '同じ家のほかの部屋',
+    instruments: 'Instruments：Bowo Prasetyo のアプリ一覧',
     siblingsIntro: '礎には、同じ考えでつくられた兄弟が四つあります。どれも、あなたの書いたものを外へ送りません。それぞれ、違うときのための場所です。',
     siblings: {
       engawa: { name: '縁側（Engawa）', text: '一日の終わりに。自分だけの日記、静かな音の風景、そして同じ時間に訪れた人が同じリズムで呼吸する茶室。' },

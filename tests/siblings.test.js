@@ -7,7 +7,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { routes } from '../src/router.js'
 import AboutView from '../src/views/AboutView.vue'
 import StonesView from '../src/views/StonesView.vue'
-import { siblingUrl } from '../src/services/siblings.js'
+import { instrumentsUrl, siblingUrl } from '../src/services/siblings.js'
 import { addStone, closeDb, deleteDatabase } from '../src/services/storage.js'
 import { locale } from '../src/i18n/index.js'
 
@@ -73,5 +73,13 @@ describe('sibling links', () => {
       expect(w.find('#tsugite-title').exists()).toBe(true)
     })
     expect(w.find('a[href="https://bowo-prasetyo.github.io/tsugite/ja/"]').text()).toBe('継手を開く')
+  })
+
+  it('link to Instruments in the visitor language, with no parameters', () => {
+    expect(instrumentsUrl()).toBe('https://bowo-prasetyo.github.io/projects/')
+    expect(instrumentsUrl('en')).toBe('https://bowo-prasetyo.github.io/projects/')
+    expect(instrumentsUrl('id')).toBe('https://bowo-prasetyo.github.io/projects/id/')
+    expect(instrumentsUrl('ja')).toBe('https://bowo-prasetyo.github.io/projects/ja/')
+    expect(instrumentsUrl('fr')).toBe('https://bowo-prasetyo.github.io/projects/')
   })
 })
