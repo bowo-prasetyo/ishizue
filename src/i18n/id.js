@@ -168,6 +168,7 @@ export default {
       'Kamu bisa menyimpan cadangan, dan menghapus semuanya, dari halaman Batumu.',
     ],
     siblingsTitle: 'Ruang lain di rumah yang sama',
+    instruments: 'Instruments, semua aplikasi Bowo Prasetyo',
     siblingsIntro: 'Ishizue punya empat saudara, dibuat dengan semangat yang sama dan sama-sama menjaga privasimu. Masing-masing untuk saat yang berbeda.',
     siblings: {
       engawa: { name: 'Engawa 縁側, beranda', text: 'Untuk akhir hari: jurnal pribadi, lanskap suara yang lembut, dan rumah teh tempat pengunjung bernapas dengan irama yang sama.' },
